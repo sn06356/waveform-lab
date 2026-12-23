@@ -1,0 +1,93 @@
+variables:
+  SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+  SONAR_HOST_URL: http://bjrdsonar.rigoltech.com
+  
+
+stages:
+  - MRCheck
+  - StaticCheck
+  - TestRun
+  - Tagging
+
+include: .gitlab/ci/*.gitlab-ci.yml
+
+code_mr_check:
+  stage: MRCheck
+  image: szrdrepo010.rigoltech.com:8083/ultraview_ci:v1
+  only:
+    - branches
+  script:
+    - export current_branch=${CI_COMMIT_REF_NAME}
+    - export target_branch=${CI_MERGE_REQUEST_TARGET_BRANCH_NAME:-master}
+    - git config --global user.email "ultraview@rigol.com"
+    - git config --global user.name "UltraVIEW_ci_runner"
+    - git fetch
+    - git checkout $target_branch
+    - git merge --no-commit --no-ff origin/$current_branch
+
+# 静态代码检查
+code_static_check:
+  stage: StaticCheck
+  image: szrdrepo010.rigoltech.com:8083/ultraview_ci:v1
+  before_script:
+    - export current_branch=${CI_COMMIT_REF_NAME}
+    - export target_branch=${CI_MERGE_REQUEST_TARGET_BRANCH_NAME:-master}
+    - git config --global user.email "ultraview@rigol.com"
+    - git config --global user.name "UltraVIEW_ci_runner"
+    - git fetch
+    - git checkout $target_branch
+    - git merge --no-commit --no-ff origin/$current_branch
+
+    - uv sync --dev
+    - uv add --dev pysonar
+
+    - npm install -g uvpkg -registry http://szrdrepo010.rigoltech.com/repository/npm-group/
+    - uvpkg install
+  only:
+    - branches
+  script:
+    # 1. 代码风格检查
+    - uv run ruff check -o ruff_report.json --output-format json . || true
+    - uv run ruff check -o ruff_code_quality.json --output-format gitlab . || true
+
+    # TypeScript 类型检查
+    - uvpkg type-check
+
+    # ESLint 代码检查
+    - uvpkg lint
+
+    # 2. 执行测试并生成覆盖率报告（允许失败继续执行）
+
+    - uv run pytest || true
+    - uv run coverage xml -o coverage_report.xml
+
+    # 3. 代码质量检查（包含flake8、pytest和覆盖率报告，排除特定文件） 根据不同的工程切换不同的key
+    - uv run pysonar --sonar-token=$SONAR_TOKEN
+    - ls -al
+    - 'curl -u "${SONAR_TOKEN}:" "${SONAR_HOST_URL}/api/issues/gitlab_sast_export?projectKey=${SONAR_PROJECT_KEY}&branch=${CI_COMMIT_BRANCH}" -o gl-sast-sonar-report.json'
+  artifacts:
+    when: always
+    reports:
+      junit: pytest_report.xml
+      codequality: ruff_code_quality.json
+      sast: gl-sast-sonar-report.json
+
+tagging_job:
+  stage: Tagging
+  image: szrdrepo010.rigoltech.com:8083/ultraview_ci:v1
+  variables:
+    GITLAB_USERNAME: ${{ secrets.GITLAB_USERNAME }}
+    GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
+  only:
+    - master
+  script:
+    - echo "Tagging ..."
+    # 在pyproject.toml中获取项目版本
+    - export project_version=$(python -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])")
+    - git config --global user.email "ultraview@rigol.com"
+    - git config --global user.name "UltraVIEW_ci_runner"
+    - git remote set-url origin http://${GITLAB_USERNAME}:${GITLAB_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git
+    - git tag -d "v${project_version}" || true # 删除本地标签
+    - git push origin --delete "v${project_version}" || true # 删除远程标签
+    - git tag -a "v${project_version}" -m "Project Version ${project_version} by Pipeline ${CI_PIPELINE_ID}" # 使用项目版本创建标签
+    - git push origin "v${project_version}"

@@ -1,0 +1,22 @@
+# 测试运行
+frontend_run_test:
+  stage: TestRun
+  image: szrdrepo010.rigoltech.com:8083/ultraview_ci:v1
+  before_script:
+    - export current_branch=${CI_COMMIT_REF_NAME}
+    - export target_branch=${CI_MERGE_REQUEST_TARGET_BRANCH_NAME:-master}
+    - git config --global user.email "ultraview@rigol.com"
+    - git config --global user.name "UltraVIEW_ci_runner"
+    - git fetch
+    - git checkout $target_branch
+    - git merge --no-commit --no-ff origin/$current_branch
+
+    - uv sync --dev
+    - uv add --dev pysonar
+
+    - npm install -g uvpkg -registry http://szrdrepo010.rigoltech.com/repository/npm-group/
+    - uvpkg install
+  only:
+    - branches
+  script:
+    - uvpkg build frontend

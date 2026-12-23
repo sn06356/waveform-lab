@@ -1,0 +1,2703 @@
+{
+  "schema_version": 1,
+  "id": "waveform-oscillator",
+  "version": "1.0.0",
+  "title": "波形发生电路设计实验",
+  "subtitle": "RC 桥式正弦波振荡电路 · 方波 / 三角波发生器",
+  "badge": "实验 01",
+  "description": "围绕 RC 桥式正弦波振荡电路与方波、三角波发生器，完成接线、测量、参数调整、器件更换与报告撰写。所有理论值、题目、操作确认与判定标准均固定在本课程文件中。",
+  "start": {
+    "eyebrow": "实验 01 · 波形发生电路",
+    "title": "波形发生电路设计实验",
+    "lead": "先看一段仪器正确使用微课，再按步骤完成接线、测量、调整与报告。所有需要动手确认的事项都要逐项勾选，全部确认后才能进入下一步。",
+    "features": [
+      {
+        "icon": "▶",
+        "tone": "blue",
+        "title": "微课 + 预习",
+        "text": "完成 3 分钟仪器正确使用微课与 5 道预习题，正确率达到 80% 后进入实验。"
+      },
+      {
+        "icon": "✓",
+        "tone": "amber",
+        "title": "逐项确认",
+        "text": "器材、接线与更换器件等操作都提供独立勾选框，全部确认后才能继续。"
+      },
+      {
+        "icon": "∿",
+        "tone": "green",
+        "title": "读数与 AI 助教",
+        "text": "通过 Atlas 发现并操作真实仪器；仪器离线或读取失败时返回明确错误；Tron 提供答疑与报告批改。"
+      }
+    ],
+    "start_button": "开始实验",
+    "continue_button": "继续实验",
+    "note": "理论值和判定标准随课程加载；可在顶部课程选择器中切换课程。"
+  },
+  "theory": {
+    "tolerance_percent": 10.0,
+    "constants": [
+      {
+        "key": "capacitor_uf",
+        "label": "振荡电容 C",
+        "value": 0.01,
+        "unit": "µF",
+        "digits": 2
+      }
+    ],
+    "formulas": [
+      {
+        "id": "rc_frequency",
+        "label": "RC 振荡频率",
+        "expression": "f0 = 1 / (2πRC)",
+        "note": "C = 0.01 µF；R 分别取 10K、20K、100K 时，理论频率为 1591.55 Hz、795.77 Hz、159.15 Hz。"
+      },
+      {
+        "id": "feedback_factor",
+        "label": "正反馈系数",
+        "expression": "Fu = Uf / Uo",
+        "note": "理论值 Uo = 2.10 V、Uf = 0.70 V，Fu ≈ 0.3333。"
+      },
+      {
+        "id": "square_triangle_frequency",
+        "label": "方波 / 三角波频率",
+        "expression": "f = 1000 Hz × (10 kΩ / R)",
+        "note": "以 R = 10 kΩ 时 f = 1000 Hz 为基准；减小定时电阻可使频率升高。"
+      }
+    ]
+  },
+  "power": {
+    "voltage": 12.0,
+    "max_voltage": 24.0,
+    "label": "±12V 直流稳压电源",
+    "on_action": "power_on",
+    "off_action": "power_off"
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "kind": "intro",
+      "title": "课程导入与预习",
+      "short": "课程导入",
+      "group": "课程导入",
+      "description": "观看仪器正确使用微课，并完成 5 道预习题。",
+      "microcourse": true,
+      "quiz": true
+    },
+    {
+      "id": "prepare",
+      "kind": "checklist",
+      "title": "准备工作",
+      "short": "准备器材",
+      "group": "准备工作",
+      "description": "请逐项核对实验器材，全部确认后才能进入接线。",
+      "layout": "equipment",
+      "next_label": "确认器材齐全，开始接线",
+      "items": [
+        {
+          "id": "eq_module",
+          "label": "实验模块",
+          "description": "波形发生电路实验模块，接口与器件插槽完好。",
+          "icon": "module",
+          "required": true
+        },
+        {
+          "id": "eq_resistors",
+          "label": "电阻若干",
+          "description": "至少包含 10K、20K、100K 电阻（方波/三角波实验还需 5K 电阻）。",
+          "icon": "resistor",
+          "required": true
+        },
+        {
+          "id": "eq_capacitor",
+          "label": "电容 C = 0.01 µF",
+          "description": "RC 选频网络与积分器所需电容，数目与规格符合实验图。",
+          "icon": "capacitor",
+          "required": true
+        },
+        {
+          "id": "eq_scope",
+          "label": "双通道数字示波器",
+          "description": "能够同时观察两路波形，并支持 XY 模式（李萨如图形法测频）。",
+          "icon": "scope",
+          "required": true
+        },
+        {
+          "id": "eq_dmm",
+          "label": "数字万用表",
+          "description": "支持交流电压测量（若只有一台，需支持双通道或按实验指导切换表笔测量）。",
+          "icon": "multimeter",
+          "required": true
+        },
+        {
+          "id": "eq_psu",
+          "label": "±12V 直流稳压电源",
+          "description": "两路输出可调，能为集成运放提供 ±12V 对称电源。",
+          "icon": "power",
+          "required": true
+        },
+        {
+          "id": "eq_probes",
+          "label": "探头与连接线",
+          "description": "示波器探头、接地夹、万用表表笔及实验连接线齐全。",
+          "icon": "probe",
+          "required": true
+        },
+        {
+          "id": "eq_opamp",
+          "label": "集成运放（含 TL084）",
+          "description": "默认集成运放与 TL084 各一只，型号与引脚方向确认无误。",
+          "icon": "opamp",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "rc_wire",
+      "kind": "checklist",
+      "title": "RC 桥式正弦波振荡电路 · 接线",
+      "short": "RC 电路接线",
+      "group": "RC 桥式正弦波振荡电路",
+      "description": "按图 1 连接 RC 桥式正弦波振荡电路；接线完成后对照自检清单逐项勾选确认。",
+      "layout": "wire",
+      "diagram": "rc",
+      "check_title": "接线自检清单",
+      "check_description": "对照图 1，逐项确认后再进入下一步。",
+      "callout": "注意：接线、改线前先断开电源；示波器探头接地夹必须连接到电路公共地。",
+      "next_label": "完成自检，进入测量",
+      "items": [
+        {
+          "id": "rc_network",
+          "label": "电阻、电容已按图 1 接入 RC 桥式正弦波振荡电路",
+          "description": "确认 RC 选频网络的连接关系，阻值与容量符合图 1。",
+          "required": true
+        },
+        {
+          "id": "rc_amp",
+          "label": "集成运放电源、正反馈与负反馈网络连接正确",
+          "description": "电源引脚按 ±12V 连接，反馈网络与图 1 一致。",
+          "required": true
+        },
+        {
+          "id": "rc_probe",
+          "label": "示波器 CH1 / CH2 探头与接地夹已可靠连接",
+          "description": "接地夹接公共地，探头分别接输出与反馈测量点。",
+          "required": true
+        },
+        {
+          "id": "rc_selfcheck",
+          "label": "已对照图 1 完成接线自检",
+          "description": "确认没有虚接、短路或错接后再继续。",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "rc_sweep",
+      "kind": "measure",
+      "title": "RC 桥式正弦波振荡电路 · 更换电阻阻值",
+      "short": "更换电阻测频",
+      "group": "RC 桥式正弦波振荡电路",
+      "description": "分别更换 10K、20K、100K 电阻，将示波器两个通道的电压旋钮调到 5V 挡、时间旋钮调到合适挡位观察波形，记录李萨如图形法测得的 f0。",
+      "measurement": {
+        "measure_title": "读取与记录 f0",
+        "guide": "依次将电阻换为 10K、20K、100K，每次将示波器两通道电压旋钮置于 5V 挡、时间旋钮置于合适挡位，用李萨如图形法测量并记录 f0。三组数据全部通过容差判定后进入下一步。",
+        "setup_hint": "示波器 CH1 / CH2 电压挡 5V；切换到 XY 模式观察李萨如图形；时间挡按频率选择。",
+        "power_required": false,
+        "skip_tolerance": false,
+        "fields": [
+          {
+            "key": "frequency_hz",
+            "label": "振荡频率 f0",
+            "unit": "Hz",
+            "digits": 2,
+            "required": true,
+            "min_exclusive": 0
+          }
+        ],
+        "option_set": {
+          "key": "resistor",
+          "label": "电阻 R",
+          "default": "first_unpassed",
+          "require_all": true,
+          "options": [
+            {
+              "value": "10K",
+              "label": "10K",
+              "description": "R = 10 kΩ",
+              "theory": {
+                "frequency_hz": 1591.55,
+                "vpp": 6.0
+              }
+            },
+            {
+              "value": "20K",
+              "label": "20K",
+              "description": "R = 20 kΩ",
+              "theory": {
+                "frequency_hz": 795.77,
+                "vpp": 6.0
+              }
+            },
+            {
+              "value": "100K",
+              "label": "100K",
+              "description": "R = 100 kΩ",
+              "theory": {
+                "frequency_hz": 159.15,
+                "vpp": 6.0
+              }
+            }
+          ]
+        },
+        "manual_checks": [
+          {
+            "id": "resistor_set",
+            "label": "已按当前所选阻值更换电阻，并确认 RC 反馈网络接线正确",
+            "description": "每切换一档阻值（10K / 20K / 100K），都需要重新更换电阻并勾选本项后再读取数据。",
+            "required": true
+          },
+          {
+            "id": "scope_ready",
+            "label": "已将示波器两通道电压旋钮置于 5V 挡、时间旋钮置于合适挡位",
+            "description": "观察波形并切换到 XY 模式，使用李萨如图形法测量频率。",
+            "required": true
+          }
+        ],
+        "waveform": {
+          "title": "正弦波与李萨如图形",
+          "description": "CH1：输出电压 Uo；CH2：反馈电压 Uf（相位差约 45°）；XY 模式显示李萨如图形。",
+          "channels": [
+            {
+              "label": "CH1 · Uo"
+            },
+            {
+              "label": "CH2 · Uf"
+            }
+          ],
+          "xy": true
+        },
+        "plans": [
+          {
+            "name": "default",
+            "when": {
+              "min_instruments": {}
+            },
+            "operations": [
+              {
+                "op": "transform",
+                "expression": "1 / (frequency_hz * 5)",
+                "save": "timebase_s"
+              },
+              {
+                "op": "scpi.write",
+                "target": "scope",
+                "commands": [
+                  ":CHANnel1:DISPlay ON",
+                  ":CHANnel1:SCALe 5",
+                  ":CHANnel2:DISPlay ON",
+                  ":CHANnel2:SCALe 5",
+                  ":WAVeform:FORMat ASCii",
+                  ":WAVeform:POINts 1000"
+                ],
+                "required": false,
+                "timeout_ms": 5000
+              },
+              {
+                "op": "scpi.write",
+                "target": "scope",
+                "commands": [
+                  ":TIMebase:MAIN:SCALe {timebase_s:.9g}"
+                ],
+                "required": false,
+                "timeout_ms": 5000
+              },
+              {
+                "op": "scpi.query",
+                "target": "scope",
+                "commands": [
+                  ":MEASure:FREQuency? CHAN1",
+                  ":MEASure:FREQuency? CHAN2"
+                ],
+                "save": "freq",
+                "parse": "number",
+                "scale": 1.0,
+                "required": true,
+                "timeout_ms": 5000,
+                "label": "frequency_hz"
+              },
+              {
+                "op": "scpi.write",
+                "target": "scope",
+                "commands": [
+                  ":WAVeform:SOURce CHAN1",
+                  ":WAVeform:FORMat ASCii",
+                  ":WAVeform:POINts 1000"
+                ],
+                "required": false,
+                "timeout_ms": 5000
+              },
+              {
+                "op": "scpi.query",
+                "target": "scope",
+                "commands": [
+                  ":WAVeform:DATA?"
+                ],
+                "save": "wf_ch1",
+                "parse": "number_list",
+                "required": false,
+                "skip_zero": false,
+                "timeout_ms": 5000,
+                "label": "CH1 波形数据"
+              },
+              {
+                "op": "scpi.query",
+                "target": "scope",
+                "commands": [
+                  ":WAVeform:XINCrement?"
+                ],
+                "save": "wf_dx1",
+                "parse": "number",
+                "required": false,
+                "timeout_ms": 5000,
+                "label": "CH1 时间增量"
+              },
+              {
+                "op": "scpi.query",
+                "target": "scope",
+                "commands": [
+                  ":WAVeform:XORigin?"
+                ],
+                "save": "wf_x01",
+                "parse": "number",
+                "required": false,
+                "timeout_ms": 5000,
+                "label": "CH1 时间起点"
+              },
+              {
+                "op": "scpi.write",
+                "target": "scope",
+                "commands": [
+                  ":WAVeform:SOURce CHAN2",
+                  ":WAVeform:FORMat ASCii",
+                  ":WAVeform:POINts 1000"
+                ],
+                "required": false,
+                "timeout_ms": 5000
+              },
+              {
+                "op": "scpi.query",
+                "target": "scope",
+                "commands": [
+                  ":WAVeform:DATA?"
+                ],
+                "save": "wf_ch2",
+                "parse": "number_list",
+                "required": false,
+                "skip_zero": false,
+                "timeout_ms": 5000,
+                "label": "CH2 波形数据"
+              },
+              {
+                "op": "scpi.query",
+                "target": "scope",
+                "commands": [
+                  ":WAVeform:XINCrement?"
+                ],
+                "save": "wf_dx2",
+                "parse": "number",
+                "required": false,
+                "timeout_ms": 5000,
+                "label": "CH2 时间增量"
+              },
+              {
+                "op": "scpi.query",
+                "target": "scope",
+                "commands": [
+                  ":WAVeform:XORigin?"
+                ],
+                "save": "wf_x02",
+                "parse": "number",
+                "required": false,
+                "timeout_ms": 5000,
+                "label": "CH2 时间起点"
+              }
+            ]
+          }
+        ],
+        "outputs": {
+          "frequency_hz": "freq"
+        },
+        "waveform_outputs": [
+          {
+            "label": "CH1 · Uo",
+            "data": "wf_ch1",
+            "x0": "wf_x01",
+            "dx": "wf_dx1",
+            "x_unit": "ms",
+            "x_scale": 1000.0,
+            "max_points": 200
+          },
+          {
+            "label": "CH2 · Uf",
+            "data": "wf_ch2",
+            "x0": "wf_x02",
+            "dx": "wf_dx2",
+            "x_unit": "ms",
+            "x_scale": 1000.0,
+            "max_points": 200
+          }
+        ]
+      }
+    },
+    {
+      "id": "rc_adjust",
+      "kind": "measure",
+      "title": "RC 桥式正弦波振荡电路 · 振荡电路的调整",
+      "short": "电路调整",
+      "group": "RC 桥式正弦波振荡电路",
+      "description": "接通 ±12V 直流稳压电源，示波器观察输出端 Uo；若无输出，可调节电位器 RW 使电路起振并得到基本不失真的正弦波后再测量。",
+      "measurement": {
+        "measure_title": "观察并记录输出波形",
+        "guide": "接通 ±12V 直流稳压电源；若 Uo 无输出，缓慢调节电位器 RW 使电路起振，得到基本不失真的正弦波后再读取测量值。",
+        "setup_hint": "接通 ±12V 电源，示波器观察输出端 Uo，电压挡 5V；若不起振，缓慢调节电位器 RW。",
+        "power_required": true,
+        "skip_tolerance": false,
+        "fields": [
+          {
+            "key": "frequency_hz",
+            "label": "振荡频率 f0",
+            "unit": "Hz",
+            "digits": 2,
+            "required": true,
+            "min_exclusive": 0
+          },
+          {
+            "key": "vpp",
+            "label": "输出峰峰值 Uo(p-p)",
+            "unit": "V",
+            "digits": 2,
+            "required": true
+          }
+        ],
+        "theory": {
+          "frequency_hz": 1591.55,
+          "vpp": 6.0
+        },
+        "manual_checks": [
+          {
+            "id": "pot_adjusted",
+            "label": "已接通 ±12V 电源并调节电位器 RW，使电路起振并得到基本不失真的正弦波",
+            "description": "若输出端无输出，请缓慢调节电位器 RW，直到输出端 Uo 出现稳定的正弦波。",
+            "required": true
+          },
+          {
+            "id": "scope_ready",
+            "label": "已接通 ±12V 电源，并将示波器置于合适挡位观察输出端 Uo",
+            "description": "确认电路已起振并得到基本不失真的正弦波。",
+            "required": true
+          }
+        ],
+        "waveform": {
+          "title": "输出波形 Uo",
+          "description": "输出电压 Uo 的基本不失真正弦波。",
+          "channels": [
+            {
+              "label": "CH1 · Uo"
+            }
+          ],
+          "xy": false
+        },
+        "plans": [
+          {
+            "name": "default",
+            "when": {
+              "min_instruments": {}
+            },
+            "operations": [
+              {
+                "op": "transform",
+                "expression": "1 / (frequency_hz * 5)",
+                "save": "timebase_s"
+              },
+              {
+                "op": "scpi.write",
+                "target": "scope",
+                "commands": [
+                  ":CHANnel1:DISPlay ON",
+                  ":CHANnel1:SCALe 5",
+                  ":WAVeform:FORMat ASCii",
+                  ":WAVeform:POINts 1000"
+                ],
+                "required": false,
+                "timeout_ms": 5000
+              },
+              {
+                "op": "scpi.write",
+                "target": "scope",
+                "commands": [
+                  ":TIMebase:MAIN:SCALe {timebase_s:.9g}"
+                ],
+                "required": false,
+                "timeout_ms": 5000
+              },
+              {
+                "op": "scpi.query",
+                "target": "scope",
+                "commands": [
+                  ":MEASure:FREQuency? CHAN1",
+                  ":MEASure:FREQuency? CHAN2"
+                ],
+                "save": "freq",
+                "parse": "number",
+                "scale": 1.0,
+                "required": true,
+                "timeout_ms": 5000,
+                "label": "frequency_hz"
+              },
+              {
+                "op": "scpi.query",
+                "target": "scope",
+                "commands": [
+                  ":MEASure:VPP? CHAN1"
+                ],
+                "save": "vpp",
+                "parse": "number",
+                "scale": 1.0,
+                "required": true,
+                "timeout_ms": 5000,
+                "label": "vpp"
+              },
+              {
+                "op": "scpi.write",
+                "target": "scope",
+                "commands": [
+                  ":WAVeform:SOURce CHAN1",
+                  ":WAVeform:FORMat ASCii",
+                  ":WAVeform:POINts 1000"
+                ],
+                "required": false,
+                "timeout_ms": 5000
+              },
+              {
+                "op": "scpi.query",
+                "target": "scope",
+                "commands": [
+                  ":WAVeform:DATA?"
+                ],
+                "save": "wf_ch1",
+                "parse": "number_list",
+                "required": false,
+                "skip_zero": false,
+                "timeout_ms": 5000,
+                "label": "CH1 波形数据"
+              },
+              {
+                "op": "scpi.query",
+                "target": "scope",
+                "commands": [
+                  ":WAVeform:XINCrement?"
+                ],
+                "save": "wf_dx1",
+                "parse": "number",
+                "required": false,
+                "timeout_ms": 5000,
+                "label": "CH1 时间增量"
+              },
+              {
+                "op": "scpi.query",
+                "target": "scope",
+                "commands": [
+                  ":WAVeform:XORigin?"
+                ],
+                "save": "wf_x01",
+                "parse": "number",
+                "required": false,
+                "timeout_ms": 5000,
+                "label": "CH1 时间起点"
+              }
+            ]
+          }
+        ],
+        "outputs": {
+          "frequency_hz": "freq",
+          "vpp": "vpp"
+        },
+        "waveform_outputs": [
+          {
+            "label": "CH1 · Uo",
+            "data": "wf_ch1",
+            "x0": "wf_x01",
+            "dx": "wf_dx1",
+            "x_unit": "ms",
+            "x_scale": 1000.0,
+            "max_points": 200
+          }
+        ]
+      }
+    },
+    {
+      "id": "rc_feedback",
+      "kind": "measure",
+      "title": "RC 桥式正弦波振荡电路 · 正反馈系数 Fu 的测定",
+      "short": "测定 Fu",
+      "group": "RC 桥式正弦波振荡电路",
+      "description": "用万用表测量电压 Uo 和 Uf，计算正反馈系数 Fu = Uf / Uo。",
+      "measurement": {
+        "measure_title": "测量 Uo、Uf 并计算 Fu",
+        "guide": "用万用表分别测量输出电压 Uo 与反馈电压 Uf（正弦信号优先使用交流电压挡），系统读取 Uo、Uf 的值并计算 Fu = Uf / Uo。",
+        "setup_hint": "万用表优先置于交流电压挡；测量 Uo 与 Uf 时注意共地与量程。",
+        "power_required": true,
+        "skip_tolerance": false,
+        "fields": [
+          {
+            "key": "uo_v",
+            "label": "输出电压 Uo",
+            "unit": "V",
+            "digits": 3,
+            "required": true
+          },
+          {
+            "key": "uf_v",
+            "label": "反馈电压 Uf",
+            "unit": "V",
+            "digits": 3,
+            "required": true
+          },
+          {
+            "key": "fu",
+            "label": "正反馈系数 Fu",
+            "unit": "",
+            "digits": 4,
+            "required": true
+          }
+        ],
+        "computed": [
+          {
+            "key": "fu",
+            "label": "正反馈系数 Fu",
+            "expression": "uf_v / uo_v",
+            "unit": "",
+            "digits": 4
+          }
+        ],
+        "theory": {
+          "uo_v": 2.1,
+          "uf_v": 0.7,
+          "fu": 0.3333
+        },
+        "manual_checks": [
+          {
+            "id": "dmm_ready",
+            "label": "已将万用表置于交流电压挡（正弦信号），并确认表笔连接正确",
+            "description": "测量 Uo 与 Uf 时，优先使用交流电压挡；若仪器仅支持直流测量，请注意测量方式并在报告中说明。",
+            "required": true
+          }
+        ],
+        "plans": [
+          {
+            "name": "two_meters",
+            "when": {
+              "min_instruments": {
+                "DIGITAL_MULTIMETER": 2
+              }
+            },
+            "operations": [
+              {
+                "op": "scpi.query",
+                "target": "dmm_main",
+                "commands": [
+                  ":MEASure:VOLTage:AC?",
+                  ":MEASure:VOLTage:DC?"
+                ],
+                "save": "uo_v",
+                "parse": "number",
+                "scale": 1.0,
+                "required": true,
+                "timeout_ms": 5000,
+                "label": "输出电压 Uo"
+              },
+              {
+                "op": "scpi.query",
+                "target": "dmm_aux",
+                "commands": [
+                  ":MEASure:VOLTage:AC?",
+                  ":MEASure:VOLTage:DC?"
+                ],
+                "save": "uf_v",
+                "parse": "number",
+                "scale": 1.0,
+                "required": true,
+                "timeout_ms": 5000,
+                "label": "反馈电压 Uf"
+              }
+            ]
+          },
+          {
+            "name": "single_meter",
+            "when": {
+              "min_instruments": {}
+            },
+            "operations": [
+              {
+                "op": "scpi.query",
+                "target": "dmm_main",
+                "commands": [
+                  ":MEASure:VOLTage:AC? (@1)",
+                  ":MEASure:VOLTage:DC? (@1)"
+                ],
+                "save": "uo_v",
+                "parse": "number",
+                "scale": 1.0,
+                "required": true,
+                "timeout_ms": 5000,
+                "label": "输出电压 Uo"
+              },
+              {
+                "op": "scpi.query",
+                "target": "dmm_main",
+                "commands": [
+                  ":MEASure:VOLTage:AC? (@2)",
+                  ":MEASure:VOLTage:DC? (@2)"
+                ],
+                "save": "uf_v",
+                "parse": "number",
+                "scale": 1.0,
+                "required": true,
+                "timeout_ms": 5000,
+                "label": "反馈电压 Uf"
+              }
+            ]
+          }
+        ],
+        "outputs": {
+          "uo_v": "uo_v",
+          "uf_v": "uf_v"
+        },
+        "waveform_outputs": []
+      }
+    },
+    {
+      "id": "rc_freq",
+      "kind": "measure",
+      "title": "RC 桥式正弦波振荡电路 · 振荡频率 f0 的测量",
+      "short": "测量 f0",
+      "group": "RC 桥式正弦波振荡电路",
+      "description": "用示波器结合李萨如图形法测量振荡频率 f0 并记录。",
+      "measurement": {
+        "measure_title": "用李萨如图形法测量 f0",
+        "guide": "保持电源接通，将示波器两通道分别接入输出与反馈信号，切换到 XY 模式，用李萨如图形法测量并记录振荡频率 f0。",
+        "setup_hint": "示波器 CH1 / CH2 电压挡 5V；XY 模式观察李萨如图形。",
+        "power_required": true,
+        "skip_tolerance": false,
+        "fields": [
+          {
+            "key": "frequency_hz",
+            "label": "振荡频率 f0",
+            "unit": "Hz",
+            "digits": 2,
+            "required": true,
+            "min_exclusive": 0
+          }
+        ],
+        "theory": {
+          "frequency_hz": 1591.55,
+          "vpp": 6.0
+        },
+        "manual_checks": [
+          {
+            "id": "scope_ready",
+            "label": "已将示波器置于 XY 模式，并用李萨如图形法观察频率",
+            "description": "确认两通道探头连接正确、电压挡 5V。",
+            "required": true
+          }
+        ],
+        "waveform": {
+          "title": "李萨如图形法测频",
+          "description": "CH1 / CH2 正弦信号与 XY 李萨如图形。",
+          "channels": [
+            {
+              "label": "CH1 · 参考信号"
+            },
+            {
+              "label": "CH2 · 被测信号"
+            }
+          ],
+          "xy": true
+        },
+        "plans": [
+          {
+            "name": "default",
+            "when": {
+              "min_instruments": {}
+            },
+            "operations": [
+              {
+                "op": "transform",
+                "expression": "1 / (frequency_hz * 5)",
+                "save": "timebase_s"
+              },
+              {
+                "op": "scpi.write",
+                "target": "scope",
+                "commands": [
+                  ":CHANnel1:DISPlay ON",
+                  ":CHANnel1:SCALe 5",
+                  ":CHANnel2:DISPlay ON",
+                  ":CHANnel2:SCALe 5",
+                  ":WAVeform:FORMat ASCii",
+                  ":WAVeform:POINts 1000"
+                ],
+                "required": false,
+                "timeout_ms": 5000
+              },
+              {
+                "op": "scpi.write",
+                "target": "scope",
+                "commands": [
+                  ":TIMebase:MAIN:SCALe {timebase_s:.9g}"
+                ],
+                "required": false,
+                "timeout_ms": 5000
+              },
+              {
+                "op": "scpi.query",
+                "target": "scope",
+                "commands": [
+                  ":MEASure:FREQuency? CHAN1",
+                  ":MEASure:FREQuency? CHAN2"
+                ],
+                "save": "freq",
+                "parse": "number",
+                "scale": 1.0,
+                "required": true,
+                "timeout_ms": 5000,
+                "label": "frequency_hz"
+              },
+              {
+                "op": "scpi.write",
+                "target": "scope",
+                "commands": [
+                  ":WAVeform:SOURce CHAN1",
+                  ":WAVeform:FORMat ASCii",
+                  ":WAVeform:POINts 1000"
+                ],
+                "required": false,
+                "timeout_ms": 5000
+              },
+              {
+                "op": "scpi.query",
+                "target": "scope",
+                "commands": [
+                  ":WAVeform:DATA?"
+                ],
+                "save": "wf_ch1",
+                "parse": "number_list",
+                "required": false,
+                "skip_zero": false,
+                "timeout_ms": 5000,
+                "label": "CH1 波形数据"
+              },
+              {
+                "op": "scpi.query",
+                "target": "scope",
+                "commands": [
+                  ":WAVeform:XINCrement?"
+                ],
+                "save": "wf_dx1",
+                "parse": "number",
+                "required": false,
+                "timeout_ms": 5000,
+                "label": "CH1 时间增量"
+              },
+              {
+                "op": "scpi.query",
+                "target": "scope",
+                "commands": [
+                  ":WAVeform:XORigin?"
+                ],
+                "save": "wf_x01",
+                "parse": "number",
+                "required": false,
+                "timeout_ms": 5000,
+                "label": "CH1 时间起点"
+              },
+              {
+                "op": "scpi.write",
+                "target": "scope",
+                "commands": [
+                  ":WAVeform:SOURce CHAN2",
+                  ":WAVeform:FORMat ASCii",
+                  ":WAVeform:POINts 1000"
+                ],
+                "required": false,
+                "timeout_ms": 5000
+              },
+              {
+                "op": "scpi.query",
+                "target": "scope",
+                "commands": [
+                  ":WAVeform:DATA?"
+                ],
+                "save": "wf_ch2",
+                "parse": "number_list",
+                "required": false,
+                "skip_zero": false,
+                "timeout_ms": 5000,
+                "label": "CH2 波形数据"
+              },
+              {
+                "op": "scpi.query",
+                "target": "scope",
+                "commands": [
+                  ":WAVeform:XINCrement?"
+                ],
+                "save": "wf_dx2",
+                "parse": "number",
+                "required": false,
+                "timeout_ms": 5000,
+                "label": "CH2 时间增量"
+              },
+              {
+                "op": "scpi.query",
+                "target": "scope",
+                "commands": [
+                  ":WAVeform:XORigin?"
+                ],
+                "save": "wf_x02",
+                "parse": "number",
+                "required": false,
+                "timeout_ms": 5000,
+                "label": "CH2 时间起点"
+              }
+            ]
+          }
+        ],
+        "outputs": {
+          "frequency_hz": "freq"
+        },
+        "waveform_outputs": [
+          {
+            "label": "CH1 · 参考信号",
+            "data": "wf_ch1",
+            "x0": "wf_x01",
+            "dx": "wf_dx1",
+            "x_unit": "ms",
+            "x_scale": 1000.0,
+            "max_points": 200
+          },
+          {
+            "label": "CH2 · 被测信号",
+            "data": "wf_ch2",
+            "x0": "wf_x02",
+            "dx": "wf_dx2",
+            "x_unit": "ms",
+            "x_scale": 1000.0,
+            "max_points": 200
+          }
+        ]
+      }
+    },
+    {
+      "id": "rc_change",
+      "kind": "measure",
+      "title": "RC 桥式正弦波振荡电路 · 更换电阻阻值（增大）",
+      "short": "增大阻值复测",
+      "group": "RC 桥式正弦波振荡电路",
+      "description": "根据现有电阻增大阻值，重新测量并记录频率；本步骤只记录数据。",
+      "measurement": {
+        "measure_title": "增大阻值后重新测频",
+        "guide": "在当前 10K 的基础上更换为更大的电阻（20K 或 100K），重新读取示波器波形并记录频率；本步骤只记录数据，不作 10% 偏差判定。",
+        "setup_hint": "改接电阻前先断开电源；改接后重新接通电源并用示波器观察波形。",
+        "power_required": true,
+        "skip_tolerance": true,
+        "fields": [
+          {
+            "key": "frequency_hz",
+            "label": "振荡频率 f0",
+            "unit": "Hz",
+            "digits": 2,
+            "required": true,
+            "min_exclusive": 0
+          }
+        ],
+        "option_set": {
+          "key": "resistor",
+          "label": "增大后的电阻 R",
+          "default": "first",
+          "require_all": false,
+          "options": [
+            {
+              "value": "20K",
+              "label": "20K",
+              "description": "R = 20 kΩ",
+              "theory": {
+                "frequency_hz": 795.77,
+                "vpp": 6.0
+              }
+            },
+            {
+              "value": "100K",
+              "label": "100K",
+              "description": "R = 100 kΩ",
+              "theory": {
+                "frequency_hz": 159.15,
+                "vpp": 6.0
+              }
+            }
+          ]
+        },
+        "manual_checks": [
+          {
+            "id": "scope_ready",
+            "label": "已断开电源完成电阻更换，重新接通电源并将示波器置于合适挡位",
+            "description": "观察波形并切换到 XY 模式，使用李萨如图形法测频。",
+            "required": true
+          }
+        ],
+        "waveform": {
+          "title": "更换电阻后的正弦波与李萨如图形",
+          "description": "增大电阻后振荡频率降低。",
+          "channels": [
+            {
+              "label": "CH1 · Uo"
+            },
+            {
+              "label": "CH2 · Uf"
+            }
+          ],
+          "xy": true
+        },
+        "plans": [
+          {
+            "name": "default",
+            "when": {
+              "min_instruments": {}
+            },
+            "operations": [
+              {
+                "op": "transform",
+                "expression": "1 / (frequency_hz * 5)",
+                "save": "timebase_s"
+              },
+              {
+                "op": "scpi.write",
+                "target": "scope",
+                "commands": [
+                  ":CHANnel1:DISPlay ON",
+                  ":CHANnel1:SCALe 5",
+                  ":CHANnel2:DISPlay ON",
+                  ":CHANnel2:SCALe 5",
+                  ":WAVeform:FORMat ASCii",
+                  ":WAVeform:POINts 1000"
+                ],
+                "required": false,
+                "timeout_ms": 5000
+              },
+              {
+                "op": "scpi.write",
+                "target": "scope",
+                "commands": [
+                  ":TIMebase:MAIN:SCALe {timebase_s:.9g}"
+                ],
+                "required": false,
+                "timeout_ms": 5000
+              },
+              {
+                "op": "scpi.query",
+                "target": "scope",
+                "commands": [
+                  ":MEASure:FREQuency? CHAN1",
+                  ":MEASure:FREQuency? CHAN2"
+                ],
+                "save": "freq",
+                "parse": "number",
+                "scale": 1.0,
+                "required": true,
+                "timeout_ms": 5000,
+                "label": "frequency_hz"
+              },
+              {
+                "op": "scpi.write",
+                "target": "scope",
+                "commands": [
+                  ":WAVeform:SOURce CHAN1",
+                  ":WAVeform:FORMat ASCii",
+                  ":WAVeform:POINts 1000"
+                ],
+                "required": false,
+                "timeout_ms": 5000
+              },
+              {
+                "op": "scpi.query",
+                "target": "scope",
+                "commands": [
+                  ":WAVeform:DATA?"
+                ],
+                "save": "wf_ch1",
+                "parse": "number_list",
+                "required": false,
+                "skip_zero": false,
+                "timeout_ms": 5000,
+                "label": "CH1 波形数据"
+              },
+              {
+                "op": "scpi.query",
+                "target": "scope",
+                "commands": [
+                  ":WAVeform:XINCrement?"
+                ],
+                "save": "wf_dx1",
+                "parse": "number",
+                "required": false,
+                "timeout_ms": 5000,
+                "label": "CH1 时间增量"
+              },
+              {
+                "op": "scpi.query",
+                "target": "scope",
+                "commands": [
+                  ":WAVeform:XORigin?"
+                ],
+                "save": "wf_x01",
+                "parse": "number",
+                "required": false,
+                "timeout_ms": 5000,
+                "label": "CH1 时间起点"
+              },
+              {
+                "op": "scpi.write",
+                "target": "scope",
+                "commands": [
+                  ":WAVeform:SOURce CHAN2",
+                  ":WAVeform:FORMat ASCii",
+                  ":WAVeform:POINts 1000"
+                ],
+                "required": false,
+                "timeout_ms": 5000
+              },
+              {
+                "op": "scpi.query",
+                "target": "scope",
+                "commands": [
+                  ":WAVeform:DATA?"
+                ],
+                "save": "wf_ch2",
+                "parse": "number_list",
+                "required": false,
+                "skip_zero": false,
+                "timeout_ms": 5000,
+                "label": "CH2 波形数据"
+              },
+              {
+                "op": "scpi.query",
+                "target": "scope",
+                "commands": [
+                  ":WAVeform:XINCrement?"
+                ],
+                "save": "wf_dx2",
+                "parse": "number",
+                "required": false,
+                "timeout_ms": 5000,
+                "label": "CH2 时间增量"
+              },
+              {
+                "op": "scpi.query",
+                "target": "scope",
+                "commands": [
+                  ":WAVeform:XORigin?"
+                ],
+                "save": "wf_x02",
+                "parse": "number",
+                "required": false,
+                "timeout_ms": 5000,
+                "label": "CH2 时间起点"
+              }
+            ]
+          }
+        ],
+        "outputs": {
+          "frequency_hz": "freq"
+        },
+        "waveform_outputs": [
+          {
+            "label": "CH1 · Uo",
+            "data": "wf_ch1",
+            "x0": "wf_x01",
+            "dx": "wf_dx1",
+            "x_unit": "ms",
+            "x_scale": 1000.0,
+            "max_points": 200
+          },
+          {
+            "label": "CH2 · Uf",
+            "data": "wf_ch2",
+            "x0": "wf_x02",
+            "dx": "wf_dx2",
+            "x_unit": "ms",
+            "x_scale": 1000.0,
+            "max_points": 200
+          }
+        ]
+      }
+    },
+    {
+      "id": "st_wire",
+      "kind": "checklist",
+      "title": "方波、三角波发生器 · 接线",
+      "short": "方波/三角波接线",
+      "group": "方波、三角波发生器",
+      "description": "按图 2 连接方波、三角波发生器；接线完成后对照自检清单逐项勾选确认。",
+      "layout": "wire",
+      "diagram": "st",
+      "check_title": "接线自检清单",
+      "check_description": "对照图 2，逐项确认后再进入下一步。",
+      "callout": "注意：接线、改线前先断开电源；确认滞回比较器与积分器的反馈连接正确。",
+      "next_label": "完成自检，进入测量",
+      "items": [
+        {
+          "id": "st_compare",
+          "label": "滞回比较器（集成运放、反馈电阻）已按图 2 接线",
+          "description": "确认比较器输入与反馈支路连接正确。",
+          "required": true
+        },
+        {
+          "id": "st_integrator",
+          "label": "积分器（集成运放、电阻、电容）已按图 2 接线",
+          "description": "确认积分电阻、电容及反馈连接正确。",
+          "required": true
+        },
+        {
+          "id": "st_output",
+          "label": "方波输出 Uo 与三角波输出 Uo1 已对应接入示波器",
+          "description": "示波器 CH1 与 CH2 分别观察两路输出，接地夹接公共地。",
+          "required": true
+        },
+        {
+          "id": "st_selfcheck",
+          "label": "已对照图 2 完成接线自检",
+          "description": "确认没有虚接、短路或错接后再继续。",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "st_wave",
+      "kind": "measure",
+      "title": "方波、三角波发生器 · 测量波形",
+      "short": "测量波形",
+      "group": "方波、三角波发生器",
+      "description": "示波器同时观察 Uo 和 Uo1，测量并记录方波、三角波的频率和幅值，并与设计值比较。",
+      "measurement": {
+        "measure_title": "测量方波与三角波频率、幅值",
+        "guide": "接通 ±12V 电源，示波器同时观察 Uo（方波）和 Uo1（三角波），测量并记录频率、方波峰峰值和三角波峰峰值。",
+        "setup_hint": "CH1 观察方波 Uo，CH2 观察三角波 Uo1；电压挡 5V，时间挡按频率选择。",
+        "power_required": true,
+        "skip_tolerance": false,
+        "fields": [
+          {
+            "key": "frequency_hz",
+            "label": "振荡频率 f",
+            "unit": "Hz",
+            "digits": 2,
+            "required": true,
+            "min_exclusive": 0
+          },
+          {
+            "key": "square_vpp",
+            "label": "方波峰峰值 Uo(p-p)",
+            "unit": "V",
+            "digits": 2,
+            "required": true
+          },
+          {
+            "key": "triangle_vpp",
+            "label": "三角波峰峰值 Uo1(p-p)",
+            "unit": "V",
+            "digits": 2,
+            "required": true
+          }
+        ],
+        "theory": {
+          "frequency_hz": 1000.0,
+          "square_vpp": 12.0,
+          "triangle_vpp": 6.0
+        },
+        "manual_checks": [
+          {
+            "id": "scope_ready",
+            "label": "已将示波器 CH1 接方波输出 Uo、CH2 接三角波输出 Uo1，并设置合适挡位",
+            "description": "确认两通道电压挡与时间挡能够完整显示波形。",
+            "required": true
+          }
+        ],
+        "waveform": {
+          "title": "方波 Uo 与三角波 Uo1",
+          "description": "CH1：方波输出 Uo；CH2：三角波输出 Uo1。",
+          "channels": [
+            {
+              "label": "CH1 · 方波 Uo"
+            },
+            {
+              "label": "CH2 · 三角波 Uo1"
+            }
+          ],
+          "xy": false
+        },
+        "plans": [
+          {
+            "name": "default",
+            "when": {
+              "min_instruments": {}
+            },
+            "operations": [
+              {
+                "op": "transform",
+                "expression": "1 / (frequency_hz * 5)",
+                "save": "timebase_s"
+              },
+              {
+                "op": "scpi.write",
+                "target": "scope",
+                "commands": [
+                  ":CHANnel1:DISPlay ON",
+                  ":CHANnel1:SCALe 5",
+                  ":CHANnel2:DISPlay ON",
+                  ":CHANnel2:SCALe 5",
+                  ":WAVeform:FORMat ASCii",
+                  ":WAVeform:POINts 1000"
+                ],
+                "required": false,
+                "timeout_ms": 5000
+              },
+              {
+                "op": "scpi.write",
+                "target": "scope",
+                "commands": [
+                  ":TIMebase:MAIN:SCALe {timebase_s:.9g}"
+                ],
+                "required": false,
+                "timeout_ms": 5000
+              },
+              {
+                "op": "scpi.query",
+                "target": "scope",
+                "commands": [
+                  ":MEASure:FREQuency? CHAN1",
+                  ":MEASure:FREQuency? CHAN2"
+                ],
+                "save": "freq",
+                "parse": "number",
+                "scale": 1.0,
+                "required": true,
+                "timeout_ms": 5000,
+                "label": "frequency_hz"
+              },
+              {
+                "op": "scpi.query",
+                "target": "scope",
+                "commands": [
+                  ":MEASure:VPP? CHAN1"
+                ],
+                "save": "square_vpp",
+                "parse": "number",
+                "scale": 1.0,
+                "required": true,
+                "timeout_ms": 5000,
+                "label": "square_vpp"
+              },
+              {
+                "op": "scpi.query",
+                "target": "scope",
+                "commands": [
+                  ":MEASure:VPP? CHAN2"
+                ],
+                "save": "triangle_vpp",
+                "parse": "number",
+                "scale": 1.0,
+                "required": true,
+                "timeout_ms": 5000,
+                "label": "triangle_vpp"
+              },
+              {
+                "op": "scpi.write",
+                "target": "scope",
+                "commands": [
+                  ":WAVeform:SOURce CHAN1",
+                  ":WAVeform:FORMat ASCii",
+                  ":WAVeform:POINts 1000"
+                ],
+                "required": false,
+                "timeout_ms": 5000
+              },
+              {
+                "op": "scpi.query",
+                "target": "scope",
+                "commands": [
+                  ":WAVeform:DATA?"
+                ],
+                "save": "wf_ch1",
+                "parse": "number_list",
+                "required": false,
+                "skip_zero": false,
+                "timeout_ms": 5000,
+                "label": "CH1 波形数据"
+              },
+              {
+                "op": "scpi.query",
+                "target": "scope",
+                "commands": [
+                  ":WAVeform:XINCrement?"
+                ],
+                "save": "wf_dx1",
+                "parse": "number",
+                "required": false,
+                "timeout_ms": 5000,
+                "label": "CH1 时间增量"
+              },
+              {
+                "op": "scpi.query",
+                "target": "scope",
+                "commands": [
+                  ":WAVeform:XORigin?"
+                ],
+                "save": "wf_x01",
+                "parse": "number",
+                "required": false,
+                "timeout_ms": 5000,
+                "label": "CH1 时间起点"
+              },
+              {
+                "op": "scpi.write",
+                "target": "scope",
+                "commands": [
+                  ":WAVeform:SOURce CHAN2",
+                  ":WAVeform:FORMat ASCii",
+                  ":WAVeform:POINts 1000"
+                ],
+                "required": false,
+                "timeout_ms": 5000
+              },
+              {
+                "op": "scpi.query",
+                "target": "scope",
+                "commands": [
+                  ":WAVeform:DATA?"
+                ],
+                "save": "wf_ch2",
+                "parse": "number_list",
+                "required": false,
+                "skip_zero": false,
+                "timeout_ms": 5000,
+                "label": "CH2 波形数据"
+              },
+              {
+                "op": "scpi.query",
+                "target": "scope",
+                "commands": [
+                  ":WAVeform:XINCrement?"
+                ],
+                "save": "wf_dx2",
+                "parse": "number",
+                "required": false,
+                "timeout_ms": 5000,
+                "label": "CH2 时间增量"
+              },
+              {
+                "op": "scpi.query",
+                "target": "scope",
+                "commands": [
+                  ":WAVeform:XORigin?"
+                ],
+                "save": "wf_x02",
+                "parse": "number",
+                "required": false,
+                "timeout_ms": 5000,
+                "label": "CH2 时间起点"
+              }
+            ]
+          }
+        ],
+        "outputs": {
+          "frequency_hz": "freq",
+          "square_vpp": "square_vpp",
+          "triangle_vpp": "triangle_vpp"
+        },
+        "waveform_outputs": [
+          {
+            "label": "CH1 · 方波 Uo",
+            "data": "wf_ch1",
+            "x0": "wf_x01",
+            "dx": "wf_dx1",
+            "x_unit": "ms",
+            "x_scale": 1000.0,
+            "max_points": 200
+          },
+          {
+            "label": "CH2 · 三角波 Uo1",
+            "data": "wf_ch2",
+            "x0": "wf_x02",
+            "dx": "wf_dx2",
+            "x_unit": "ms",
+            "x_scale": 1000.0,
+            "max_points": 200
+          }
+        ]
+      }
+    },
+    {
+      "id": "st_edges",
+      "kind": "measure",
+      "title": "方波、三角波发生器 · 测量上升 / 下降时间",
+      "short": "测量边沿时间",
+      "group": "方波、三角波发生器",
+      "description": "观察方波上升沿和下降沿，测量并记录上升时间 tr 与下降时间 tf。",
+      "measurement": {
+        "measure_title": "测量上升时间与下降时间",
+        "guide": "将示波器展开观察方波上升沿与下降沿，测量并记录上升时间 tr 和下降时间 tf。",
+        "setup_hint": "展开方波上升沿 / 下降沿，使用示波器的自动测量或光标测量时间。",
+        "power_required": true,
+        "skip_tolerance": false,
+        "fields": [
+          {
+            "key": "rise_time_us",
+            "label": "上升时间 tr",
+            "unit": "µs",
+            "digits": 2,
+            "required": true,
+            "min_exclusive": 0
+          },
+          {
+            "key": "fall_time_us",
+            "label": "下降时间 tf",
+            "unit": "µs",
+            "digits": 2,
+            "required": true,
+            "min_exclusive": 0
+          }
+        ],
+        "theory": {
+          "rise_time_us": 1.0,
+          "fall_time_us": 1.0,
+          "frequency_hz": 1000.0,
+          "square_vpp": 12.0
+        },
+        "manual_checks": [
+          {
+            "id": "scope_ready",
+            "label": "已展开方波上升沿 / 下降沿，并将示波器置于可测量边沿时间的挡位",
+            "description": "确认 CH1 观察方波输出 Uo。",
+            "required": true
+          }
+        ],
+        "waveform": {
+          "title": "方波边沿",
+          "description": "展开观察方波的上升沿与下降沿。",
+          "channels": [
+            {
+              "label": "CH1 · 方波 Uo"
+            }
+          ],
+          "xy": false
+        },
+        "plans": [
+          {
+            "name": "default",
+            "when": {
+              "min_instruments": {}
+            },
+            "operations": [
+              {
+                "op": "transform",
+                "expression": "1 / (frequency_hz * 5)",
+                "save": "timebase_s"
+              },
+              {
+                "op": "scpi.write",
+                "target": "scope",
+                "commands": [
+                  ":CHANnel1:DISPlay ON",
+                  ":CHANnel1:SCALe 5",
+                  ":WAVeform:FORMat ASCii",
+                  ":WAVeform:POINts 1000"
+                ],
+                "required": false,
+                "timeout_ms": 5000
+              },
+              {
+                "op": "scpi.write",
+                "target": "scope",
+                "commands": [
+                  ":TIMebase:MAIN:SCALe {timebase_s:.9g}"
+                ],
+                "required": false,
+                "timeout_ms": 5000
+              },
+              {
+                "op": "scpi.query",
+                "target": "scope",
+                "commands": [
+                  ":MEASure:RISetime? CHAN1"
+                ],
+                "save": "rise_time_us",
+                "parse": "number",
+                "scale": 1000000.0,
+                "required": true,
+                "timeout_ms": 5000,
+                "label": "rise_time_us"
+              },
+              {
+                "op": "scpi.query",
+                "target": "scope",
+                "commands": [
+                  ":MEASure:FALLtime? CHAN1"
+                ],
+                "save": "fall_time_us",
+                "parse": "number",
+                "scale": 1000000.0,
+                "required": true,
+                "timeout_ms": 5000,
+                "label": "fall_time_us"
+              },
+              {
+                "op": "scpi.write",
+                "target": "scope",
+                "commands": [
+                  ":WAVeform:SOURce CHAN1",
+                  ":WAVeform:FORMat ASCii",
+                  ":WAVeform:POINts 1000"
+                ],
+                "required": false,
+                "timeout_ms": 5000
+              },
+              {
+                "op": "scpi.query",
+                "target": "scope",
+                "commands": [
+                  ":WAVeform:DATA?"
+                ],
+                "save": "wf_ch1",
+                "parse": "number_list",
+                "required": false,
+                "skip_zero": false,
+                "timeout_ms": 5000,
+                "label": "CH1 波形数据"
+              },
+              {
+                "op": "scpi.query",
+                "target": "scope",
+                "commands": [
+                  ":WAVeform:XINCrement?"
+                ],
+                "save": "wf_dx1",
+                "parse": "number",
+                "required": false,
+                "timeout_ms": 5000,
+                "label": "CH1 时间增量"
+              },
+              {
+                "op": "scpi.query",
+                "target": "scope",
+                "commands": [
+                  ":WAVeform:XORigin?"
+                ],
+                "save": "wf_x01",
+                "parse": "number",
+                "required": false,
+                "timeout_ms": 5000,
+                "label": "CH1 时间起点"
+              }
+            ]
+          }
+        ],
+        "outputs": {
+          "rise_time_us": "rise_time_us",
+          "fall_time_us": "fall_time_us"
+        },
+        "waveform_outputs": [
+          {
+            "label": "CH1 · 方波 Uo",
+            "data": "wf_ch1",
+            "x0": "wf_x01",
+            "dx": "wf_dx1",
+            "x_unit": "ms",
+            "x_scale": 1000.0,
+            "max_points": 200
+          }
+        ]
+      }
+    },
+    {
+      "id": "st_change",
+      "kind": "measure",
+      "title": "方波、三角波发生器 · 更换电阻阻值（减小）",
+      "short": "减小阻值复测",
+      "group": "方波、三角波发生器",
+      "description": "根据现有电阻减小阻值，重新测量并记录频率、幅值和时间。",
+      "measurement": {
+        "measure_title": "减小定时电阻后复测",
+        "guide": "将定时电阻由 10K 减小为 5K，重新接通电源并测量，记录频率、方波 / 三角波幅值以及上升 / 下降时间。",
+        "setup_hint": "改接电阻前先断开电源；改接完成后重新接通电源再测量。",
+        "power_required": true,
+        "skip_tolerance": false,
+        "fields": [
+          {
+            "key": "frequency_hz",
+            "label": "振荡频率 f",
+            "unit": "Hz",
+            "digits": 2,
+            "required": true,
+            "min_exclusive": 0
+          },
+          {
+            "key": "square_vpp",
+            "label": "方波峰峰值 Uo(p-p)",
+            "unit": "V",
+            "digits": 2,
+            "required": true
+          },
+          {
+            "key": "triangle_vpp",
+            "label": "三角波峰峰值 Uo1(p-p)",
+            "unit": "V",
+            "digits": 2,
+            "required": true
+          },
+          {
+            "key": "rise_time_us",
+            "label": "上升时间 tr",
+            "unit": "µs",
+            "digits": 2,
+            "required": true,
+            "min_exclusive": 0
+          },
+          {
+            "key": "fall_time_us",
+            "label": "下降时间 tf",
+            "unit": "µs",
+            "digits": 2,
+            "required": true,
+            "min_exclusive": 0
+          }
+        ],
+        "option_set": {
+          "key": "resistor",
+          "label": "定时电阻 R",
+          "default": "first",
+          "require_all": false,
+          "options": [
+            {
+              "value": "5K",
+              "label": "5K",
+              "description": "R = 5 kΩ（10K → 5K）",
+              "theory": {
+                "frequency_hz": 2000.0,
+                "square_vpp": 12.0,
+                "triangle_vpp": 6.0,
+                "rise_time_us": 0.5,
+                "fall_time_us": 0.5
+              }
+            }
+          ]
+        },
+        "manual_checks": [
+          {
+            "id": "scope_ready",
+            "label": "已断开电源完成电阻更换，重新接通电源并设置示波器挡位",
+            "description": "确认 CH1 / CH2 分别观察方波与三角波。",
+            "required": true
+          }
+        ],
+        "waveform": {
+          "title": "减小电阻后的方波与三角波",
+          "description": "定时电阻减小后频率升高、边沿时间缩短。",
+          "channels": [
+            {
+              "label": "CH1 · 方波 Uo"
+            },
+            {
+              "label": "CH2 · 三角波 Uo1"
+            }
+          ],
+          "xy": false
+        },
+        "plans": [
+          {
+            "name": "default",
+            "when": {
+              "min_instruments": {}
+            },
+            "operations": [
+              {
+                "op": "transform",
+                "expression": "1 / (frequency_hz * 5)",
+                "save": "timebase_s"
+              },
+              {
+                "op": "scpi.write",
+                "target": "scope",
+                "commands": [
+                  ":CHANnel1:DISPlay ON",
+                  ":CHANnel1:SCALe 5",
+                  ":CHANnel2:DISPlay ON",
+                  ":CHANnel2:SCALe 5",
+                  ":WAVeform:FORMat ASCii",
+                  ":WAVeform:POINts 1000"
+                ],
+                "required": false,
+                "timeout_ms": 5000
+              },
+              {
+                "op": "scpi.write",
+                "target": "scope",
+                "commands": [
+                  ":TIMebase:MAIN:SCALe {timebase_s:.9g}"
+                ],
+                "required": false,
+                "timeout_ms": 5000
+              },
+              {
+                "op": "scpi.query",
+                "target": "scope",
+                "commands": [
+                  ":MEASure:FREQuency? CHAN1",
+                  ":MEASure:FREQuency? CHAN2"
+                ],
+                "save": "freq",
+                "parse": "number",
+                "scale": 1.0,
+                "required": true,
+                "timeout_ms": 5000,
+                "label": "frequency_hz"
+              },
+              {
+                "op": "scpi.query",
+                "target": "scope",
+                "commands": [
+                  ":MEASure:VPP? CHAN1"
+                ],
+                "save": "square_vpp",
+                "parse": "number",
+                "scale": 1.0,
+                "required": true,
+                "timeout_ms": 5000,
+                "label": "square_vpp"
+              },
+              {
+                "op": "scpi.query",
+                "target": "scope",
+                "commands": [
+                  ":MEASure:VPP? CHAN2"
+                ],
+                "save": "triangle_vpp",
+                "parse": "number",
+                "scale": 1.0,
+                "required": true,
+                "timeout_ms": 5000,
+                "label": "triangle_vpp"
+              },
+              {
+                "op": "scpi.query",
+                "target": "scope",
+                "commands": [
+                  ":MEASure:RISetime? CHAN1"
+                ],
+                "save": "rise_time_us",
+                "parse": "number",
+                "scale": 1000000.0,
+                "required": true,
+                "timeout_ms": 5000,
+                "label": "rise_time_us"
+              },
+              {
+                "op": "scpi.query",
+                "target": "scope",
+                "commands": [
+                  ":MEASure:FALLtime? CHAN1"
+                ],
+                "save": "fall_time_us",
+                "parse": "number",
+                "scale": 1000000.0,
+                "required": true,
+                "timeout_ms": 5000,
+                "label": "fall_time_us"
+              },
+              {
+                "op": "scpi.write",
+                "target": "scope",
+                "commands": [
+                  ":WAVeform:SOURce CHAN1",
+                  ":WAVeform:FORMat ASCii",
+                  ":WAVeform:POINts 1000"
+                ],
+                "required": false,
+                "timeout_ms": 5000
+              },
+              {
+                "op": "scpi.query",
+                "target": "scope",
+                "commands": [
+                  ":WAVeform:DATA?"
+                ],
+                "save": "wf_ch1",
+                "parse": "number_list",
+                "required": false,
+                "skip_zero": false,
+                "timeout_ms": 5000,
+                "label": "CH1 波形数据"
+              },
+              {
+                "op": "scpi.query",
+                "target": "scope",
+                "commands": [
+                  ":WAVeform:XINCrement?"
+                ],
+                "save": "wf_dx1",
+                "parse": "number",
+                "required": false,
+                "timeout_ms": 5000,
+                "label": "CH1 时间增量"
+              },
+              {
+                "op": "scpi.query",
+                "target": "scope",
+                "commands": [
+                  ":WAVeform:XORigin?"
+                ],
+                "save": "wf_x01",
+                "parse": "number",
+                "required": false,
+                "timeout_ms": 5000,
+                "label": "CH1 时间起点"
+              },
+              {
+                "op": "scpi.write",
+                "target": "scope",
+                "commands": [
+                  ":WAVeform:SOURce CHAN2",
+                  ":WAVeform:FORMat ASCii",
+                  ":WAVeform:POINts 1000"
+                ],
+                "required": false,
+                "timeout_ms": 5000
+              },
+              {
+                "op": "scpi.query",
+                "target": "scope",
+                "commands": [
+                  ":WAVeform:DATA?"
+                ],
+                "save": "wf_ch2",
+                "parse": "number_list",
+                "required": false,
+                "skip_zero": false,
+                "timeout_ms": 5000,
+                "label": "CH2 波形数据"
+              },
+              {
+                "op": "scpi.query",
+                "target": "scope",
+                "commands": [
+                  ":WAVeform:XINCrement?"
+                ],
+                "save": "wf_dx2",
+                "parse": "number",
+                "required": false,
+                "timeout_ms": 5000,
+                "label": "CH2 时间增量"
+              },
+              {
+                "op": "scpi.query",
+                "target": "scope",
+                "commands": [
+                  ":WAVeform:XORigin?"
+                ],
+                "save": "wf_x02",
+                "parse": "number",
+                "required": false,
+                "timeout_ms": 5000,
+                "label": "CH2 时间起点"
+              }
+            ]
+          }
+        ],
+        "outputs": {
+          "frequency_hz": "freq",
+          "square_vpp": "square_vpp",
+          "triangle_vpp": "triangle_vpp",
+          "rise_time_us": "rise_time_us",
+          "fall_time_us": "fall_time_us"
+        },
+        "waveform_outputs": [
+          {
+            "label": "CH1 · 方波 Uo",
+            "data": "wf_ch1",
+            "x0": "wf_x01",
+            "dx": "wf_dx1",
+            "x_unit": "ms",
+            "x_scale": 1000.0,
+            "max_points": 200
+          },
+          {
+            "label": "CH2 · 三角波 Uo1",
+            "data": "wf_ch2",
+            "x0": "wf_x02",
+            "dx": "wf_dx2",
+            "x_unit": "ms",
+            "x_scale": 1000.0,
+            "max_points": 200
+          }
+        ]
+      }
+    },
+    {
+      "id": "st_tl084",
+      "kind": "measure",
+      "title": "方波、三角波发生器 · 更换集成运放 TL084",
+      "short": "更换 TL084 复测",
+      "group": "方波、三角波发生器",
+      "description": "关闭电源，将集成运放更换为 TL084，重新接通电源并测量，记录频率、幅值和时间。",
+      "measurement": {
+        "measure_title": "更换 TL084 后复测",
+        "guide": "先关闭 ±12V 电源，将集成运放更换为 TL084；更换完成后重新接通电源，观察波形并测量频率、幅值与上升 / 下降时间。",
+        "setup_hint": "更换集成运放前必须断电；更换完成后重新接通电源并设置示波器。",
+        "power_required": true,
+        "skip_tolerance": false,
+        "fields": [
+          {
+            "key": "frequency_hz",
+            "label": "振荡频率 f",
+            "unit": "Hz",
+            "digits": 2,
+            "required": true,
+            "min_exclusive": 0
+          },
+          {
+            "key": "square_vpp",
+            "label": "方波峰峰值 Uo(p-p)",
+            "unit": "V",
+            "digits": 2,
+            "required": true
+          },
+          {
+            "key": "triangle_vpp",
+            "label": "三角波峰峰值 Uo1(p-p)",
+            "unit": "V",
+            "digits": 2,
+            "required": true
+          },
+          {
+            "key": "rise_time_us",
+            "label": "上升时间 tr",
+            "unit": "µs",
+            "digits": 2,
+            "required": true,
+            "min_exclusive": 0
+          },
+          {
+            "key": "fall_time_us",
+            "label": "下降时间 tf",
+            "unit": "µs",
+            "digits": 2,
+            "required": true,
+            "min_exclusive": 0
+          }
+        ],
+        "option_set": {
+          "key": "resistor",
+          "label": "定时电阻 R",
+          "default": "first",
+          "require_all": false,
+          "options": [
+            {
+              "value": "5K",
+              "label": "5K",
+              "description": "保持 R = 5 kΩ 不变",
+              "theory": {
+                "frequency_hz": 2000.0,
+                "square_vpp": 12.0,
+                "triangle_vpp": 6.0,
+                "rise_time_us": 0.8,
+                "fall_time_us": 0.8
+              }
+            }
+          ]
+        },
+        "required_components": {
+          "opamp": "TL084"
+        },
+        "replace_component": {
+          "key": "opamp",
+          "target": "TL084",
+          "label": "集成运放",
+          "title": "更换集成运放为 TL084",
+          "instruction": "关闭 ±12V 电源后，将集成运放更换为 TL084；更换完成后重新接通电源测量。",
+          "power_off_required": true,
+          "checkbox_label": "我已关闭电源，并将集成运放更换为 TL084",
+          "button_label": "确认已更换为 TL084",
+          "check_item": "opamp_replaced"
+        },
+        "manual_checks": [
+          {
+            "id": "opamp_replaced",
+            "label": "已关闭电源，并将集成运放更换为 TL084",
+            "description": "更换器件前必须关闭电源；关闭电源并完成更换后勾选本项，再重新接通电源进行测量。",
+            "required": true
+          },
+          {
+            "id": "scope_ready",
+            "label": "已重新接通电源，并将示波器置于合适挡位观察波形",
+            "description": "确认 CH1 / CH2 分别观察方波与三角波。",
+            "required": true
+          }
+        ],
+        "waveform": {
+          "title": "更换 TL084 后的方波与三角波",
+          "description": "TL084 的边沿时间理论值为 0.8 µs。",
+          "channels": [
+            {
+              "label": "CH1 · 方波 Uo"
+            },
+            {
+              "label": "CH2 · 三角波 Uo1"
+            }
+          ],
+          "xy": false
+        },
+        "plans": [
+          {
+            "name": "default",
+            "when": {
+              "min_instruments": {}
+            },
+            "operations": [
+              {
+                "op": "transform",
+                "expression": "1 / (frequency_hz * 5)",
+                "save": "timebase_s"
+              },
+              {
+                "op": "scpi.write",
+                "target": "scope",
+                "commands": [
+                  ":CHANnel1:DISPlay ON",
+                  ":CHANnel1:SCALe 5",
+                  ":CHANnel2:DISPlay ON",
+                  ":CHANnel2:SCALe 5",
+                  ":WAVeform:FORMat ASCii",
+                  ":WAVeform:POINts 1000"
+                ],
+                "required": false,
+                "timeout_ms": 5000
+              },
+              {
+                "op": "scpi.write",
+                "target": "scope",
+                "commands": [
+                  ":TIMebase:MAIN:SCALe {timebase_s:.9g}"
+                ],
+                "required": false,
+                "timeout_ms": 5000
+              },
+              {
+                "op": "scpi.query",
+                "target": "scope",
+                "commands": [
+                  ":MEASure:FREQuency? CHAN1",
+                  ":MEASure:FREQuency? CHAN2"
+                ],
+                "save": "freq",
+                "parse": "number",
+                "scale": 1.0,
+                "required": true,
+                "timeout_ms": 5000,
+                "label": "frequency_hz"
+              },
+              {
+                "op": "scpi.query",
+                "target": "scope",
+                "commands": [
+                  ":MEASure:VPP? CHAN1"
+                ],
+                "save": "square_vpp",
+                "parse": "number",
+                "scale": 1.0,
+                "required": true,
+                "timeout_ms": 5000,
+                "label": "square_vpp"
+              },
+              {
+                "op": "scpi.query",
+                "target": "scope",
+                "commands": [
+                  ":MEASure:VPP? CHAN2"
+                ],
+                "save": "triangle_vpp",
+                "parse": "number",
+                "scale": 1.0,
+                "required": true,
+                "timeout_ms": 5000,
+                "label": "triangle_vpp"
+              },
+              {
+                "op": "scpi.query",
+                "target": "scope",
+                "commands": [
+                  ":MEASure:RISetime? CHAN1"
+                ],
+                "save": "rise_time_us",
+                "parse": "number",
+                "scale": 1000000.0,
+                "required": true,
+                "timeout_ms": 5000,
+                "label": "rise_time_us"
+              },
+              {
+                "op": "scpi.query",
+                "target": "scope",
+                "commands": [
+                  ":MEASure:FALLtime? CHAN1"
+                ],
+                "save": "fall_time_us",
+                "parse": "number",
+                "scale": 1000000.0,
+                "required": true,
+                "timeout_ms": 5000,
+                "label": "fall_time_us"
+              },
+              {
+                "op": "scpi.write",
+                "target": "scope",
+                "commands": [
+                  ":WAVeform:SOURce CHAN1",
+                  ":WAVeform:FORMat ASCii",
+                  ":WAVeform:POINts 1000"
+                ],
+                "required": false,
+                "timeout_ms": 5000
+              },
+              {
+                "op": "scpi.query",
+                "target": "scope",
+                "commands": [
+                  ":WAVeform:DATA?"
+                ],
+                "save": "wf_ch1",
+                "parse": "number_list",
+                "required": false,
+                "skip_zero": false,
+                "timeout_ms": 5000,
+                "label": "CH1 波形数据"
+              },
+              {
+                "op": "scpi.query",
+                "target": "scope",
+                "commands": [
+                  ":WAVeform:XINCrement?"
+                ],
+                "save": "wf_dx1",
+                "parse": "number",
+                "required": false,
+                "timeout_ms": 5000,
+                "label": "CH1 时间增量"
+              },
+              {
+                "op": "scpi.query",
+                "target": "scope",
+                "commands": [
+                  ":WAVeform:XORigin?"
+                ],
+                "save": "wf_x01",
+                "parse": "number",
+                "required": false,
+                "timeout_ms": 5000,
+                "label": "CH1 时间起点"
+              },
+              {
+                "op": "scpi.write",
+                "target": "scope",
+                "commands": [
+                  ":WAVeform:SOURce CHAN2",
+                  ":WAVeform:FORMat ASCii",
+                  ":WAVeform:POINts 1000"
+                ],
+                "required": false,
+                "timeout_ms": 5000
+              },
+              {
+                "op": "scpi.query",
+                "target": "scope",
+                "commands": [
+                  ":WAVeform:DATA?"
+                ],
+                "save": "wf_ch2",
+                "parse": "number_list",
+                "required": false,
+                "skip_zero": false,
+                "timeout_ms": 5000,
+                "label": "CH2 波形数据"
+              },
+              {
+                "op": "scpi.query",
+                "target": "scope",
+                "commands": [
+                  ":WAVeform:XINCrement?"
+                ],
+                "save": "wf_dx2",
+                "parse": "number",
+                "required": false,
+                "timeout_ms": 5000,
+                "label": "CH2 时间增量"
+              },
+              {
+                "op": "scpi.query",
+                "target": "scope",
+                "commands": [
+                  ":WAVeform:XORigin?"
+                ],
+                "save": "wf_x02",
+                "parse": "number",
+                "required": false,
+                "timeout_ms": 5000,
+                "label": "CH2 时间起点"
+              }
+            ]
+          }
+        ],
+        "outputs": {
+          "frequency_hz": "freq",
+          "square_vpp": "square_vpp",
+          "triangle_vpp": "triangle_vpp",
+          "rise_time_us": "rise_time_us",
+          "fall_time_us": "fall_time_us"
+        },
+        "waveform_outputs": [
+          {
+            "label": "CH1 · 方波 Uo",
+            "data": "wf_ch1",
+            "x0": "wf_x01",
+            "dx": "wf_dx1",
+            "x_unit": "ms",
+            "x_scale": 1000.0,
+            "max_points": 200
+          },
+          {
+            "label": "CH2 · 三角波 Uo1",
+            "data": "wf_ch2",
+            "x0": "wf_x02",
+            "dx": "wf_dx2",
+            "x_unit": "ms",
+            "x_scale": 1000.0,
+            "max_points": 200
+          }
+        ]
+      }
+    },
+    {
+      "id": "report",
+      "kind": "report",
+      "title": "实验报告",
+      "short": "撰写报告",
+      "group": "总结",
+      "description": "整理测量数据，完成实验报告并提交 AI 批改。"
+    },
+    {
+      "id": "done",
+      "kind": "done",
+      "title": "实验完成",
+      "short": "完成",
+      "group": "总结",
+      "description": "实验数据与报告已保存。"
+    }
+  ],
+  "microcourse": {
+    "title": "仪器正确使用介绍",
+    "summary": "约 3 分钟掌握示波器探头接地、垂直 / 水平挡位、万用表测量正弦电压以及直流稳压电源的安全使用。",
+    "duration_seconds": 180,
+    "chapters": [
+      {
+        "title": "示波器探头与接地",
+        "content": "示波器探头的地线夹必须连接到被测电路的公共地（参考地），不能随意夹到信号节点或电源正极，否则可能造成短路。测量前先确认探头衰减比（×1 / ×10）与示波器通道设置一致。"
+      },
+      {
+        "title": "示波器垂直与水平挡位",
+        "content": "垂直挡位（V/div）决定屏幕纵向每格代表的电压，水平时基挡位（s/div）决定横向每格代表的时间。观察正弦波时按信号幅值选择合适电压挡，按频率选择时基挡位；测量频率还可以切换到 XY 模式，用李萨如图形法比较两路信号频率。"
+      },
+      {
+        "title": "万用表测量正弦电压",
+        "content": "测量正弦信号的有效值时，万用表优先使用交流电压挡；若仪器只能测量直流电压，应按实验指导选择挡位并在报告中说明。测量时注意共地与量程，表笔可靠接触后再读数。"
+      },
+      {
+        "title": "直流稳压电源与安全操作",
+        "content": "实验使用 ±12V 对称直流电源为集成运放供电。接线、改线和更换集成运放等器件前必须先关闭电源；通电前检查电源电压与极性，确认无短路后再接通。若振荡电路无输出，可在断电检查接线后，再按实验要求缓慢调节电位器 RW 使电路起振。"
+      }
+    ]
+  },
+  "quiz": {
+    "pass_percent": 80,
+    "questions": [
+      {
+        "id": "q1",
+        "topic": "示波器探头与接地",
+        "question": "使用示波器探头测量电路波形时，探头的接地夹应连接到哪里？",
+        "options": [
+          "任意信号节点",
+          "被测电路的公共地（参考地）",
+          "电源正极",
+          "探头不需要接地"
+        ],
+        "answer": 1,
+        "explanation": "探头接地夹必须连接到被测电路的公共地。如果夹到信号节点或电源正极，可能通过探头内部接地路径造成短路。",
+        "knowledge": "示波器探头、接地夹与公共地"
+      },
+      {
+        "id": "q2",
+        "topic": "示波器垂直挡位",
+        "question": "示波器 CH1 的垂直挡位为 5 V/div，屏幕显示一个正弦波从中心线到峰值占 1 格，该正弦波的峰值约为多少？",
+        "options": [
+          "1 V",
+          "5 V",
+          "10 V",
+          "25 V"
+        ],
+        "answer": 1,
+        "explanation": "峰值 = 垂直挡位 × 格数 = 5 V/div × 1 div = 5 V。读电压时还要注意探头衰减比与通道耦合方式。",
+        "knowledge": "垂直挡位 V/div 与电压读数方法"
+      },
+      {
+        "id": "q3",
+        "topic": "示波器时基挡位",
+        "question": "要观察频率约 1.6 kHz 的正弦波，下列哪个时基挡位最合适（屏幕横向约 10 格）？",
+        "options": [
+          "1 s/div",
+          "100 µs/div",
+          "1 ns/div",
+          "10 ns/div"
+        ],
+        "answer": 1,
+        "explanation": "1.6 kHz 的周期约为 625 µs。100 µs/div 时一屏约 1 ms，可完整显示一个多周期，适合观察该正弦波。",
+        "knowledge": "频率、周期与时基挡位的关系"
+      },
+      {
+        "id": "q4",
+        "topic": "李萨如图形法测频",
+        "question": "用李萨如图形法测量频率时，示波器应处于什么模式？",
+        "options": [
+          "普通 Y-T 模式",
+          "XY 模式",
+          "频谱分析模式",
+          "触发单次模式"
+        ],
+        "answer": 1,
+        "explanation": "李萨如图形法需要将示波器切换到 XY 模式，用两路正弦信号合成李萨如图形，再根据图形与频率关系确定被测频率。",
+        "knowledge": "李萨如图形法与示波器 XY 模式"
+      },
+      {
+        "id": "q5",
+        "topic": "安全与更换器件",
+        "question": "更换集成运放（如 TL084）或改接电路前，首先应该做什么？",
+        "options": [
+          "直接拔插器件",
+          "先关闭直流稳压电源并断开供电",
+          "把示波器量程调到最大",
+          "先启动 AI 助手"
+        ],
+        "answer": 1,
+        "explanation": "更换器件和改线前必须先关闭直流稳压电源并断开供电，避免带电操作损坏器件或造成短路。",
+        "knowledge": "实验安全与断电操作"
+      }
+    ]
+  },
+  "report": {
+    "title": "实验报告",
+    "card_title": "撰写并提交实验报告",
+    "description": "请根据测量记录撰写实验报告，提交后由 AI 助教批改；若报告缺少课程要求的公式、数据或结论，将退回补充。",
+    "toolbar_hint": "可先载入系统生成的草稿，再补充自己的分析与结论。",
+    "purpose": "设计并测试 RC 桥式正弦波振荡电路与方波、三角波发生器，掌握振荡频率、正反馈系数及波形参数的测量方法。",
+    "principles": [
+      "RC 桥式正弦波振荡电路的振荡频率由 RC 选频网络决定：f0 = 1 / (2πRC)。",
+      "正反馈系数 Fu = Uf / Uo，用于衡量反馈网络对振荡的维持能力。",
+      "方波、三角波发生器由滞回比较器与积分器组成；改变定时电阻或集成运放会影响振荡频率、幅值与边沿时间。"
+    ],
+    "conclusion_placeholder": "结论：请结合测量数据说明实验结果与理论值的关系，并分析偏差是否在 ±10% 容差内。",
+    "rubric": {
+      "formulas": [
+        {
+          "label": "RC 振荡频率公式 f0 = 1 / (2πRC)",
+          "patterns": [
+            "1\\s*/\\s*\\(?\\s*2\\s*[πpi]",
+            "2\\s*[πpi]\\s*R?\\s*C"
+          ]
+        },
+        {
+          "label": "正反馈系数公式 Fu = Uf / Uo",
+          "patterns": [
+            "Fu\\s*=\\s*Uf\\s*/\\s*Uo",
+            "Fu\\s*=\\s*Uf\\s*[÷/]\\s*Uo",
+            "Uf\\s*/\\s*Uo"
+          ]
+        }
+      ],
+      "required_terms": [],
+      "conclusion_pattern": "(?:结论|综上|因此|实验表明|由此可见|综上所述)[^。\\n]{0,160}(?:一致|吻合|偏差|误差|符合|小于|正常|完成|容差|范围内)",
+      "min_data_values": 4,
+      "unit_pattern": "\\d+(?:\\.\\d+)?\\s*(?:k?Hz|MHz|Hz|µs|μs|us|ms|s|mV|V|%)",
+      "min_length": 80,
+      "comments": [
+        {
+          "pattern": "误差|偏差",
+          "text": "建议在报告中补充测量误差与理论值偏差的分析。"
+        },
+        {
+          "pattern": "李萨如|Lissajous",
+          "text": "建议说明李萨如图形法测量频率的方法与结果。"
+        },
+        {
+          "pattern": "10%|10％|±10|容差",
+          "text": "建议明确说明测量偏差是否满足 ±10% 容差要求。"
+        }
+      ]
+    }
+  },
+  "diagnostics": [
+    "请检查示波器探头是否可靠接地、接地夹是否连接到电路公共地。",
+    "请检查测量点是否正确（输出端 Uo、反馈端 Uf 或对应测试点）。",
+    "请核对电阻、电容的阻值与容量是否与课程当前步骤一致。",
+    "请检查示波器垂直挡位、时基挡位、触发方式及耦合方式设置。",
+    "请确认 ±12V 直流稳压电源已接通、接线正确；若仍不起振，可缓慢调节电位器 RW。"
+  ],
+  "assistant": {
+    "quick_prompts": [
+      "如何用李萨如图形法测频率？",
+      "正反馈系数 Fu 怎么计算？",
+      "更换集成运放前要注意什么？"
+    ],
+    "empty_text": "关于课程内容、仪器操作或报告写作，随时向 Tron 提问。",
+    "input_placeholder": "向 Tron 提问…（Enter 发送）",
+    "knowledge": [
+      {
+        "keywords": [
+          "频率",
+          "f0",
+          "fo"
+        ],
+        "answer": "RC 桥式正弦波振荡电路的振荡频率由 RC 选频网络决定：f0 = 1 / (2πRC)。本课程 C = 0.01 µF，R 为 10K、20K、100K 时，理论频率分别约为 1591.55 Hz、795.77 Hz、159.15 Hz。测量频率时可将示波器切到 XY 模式，用李萨如图形法比较两路信号。"
+      },
+      {
+        "keywords": [
+          "反馈",
+          "fu",
+          "uf",
+          "uo"
+        ],
+        "answer": "正反馈系数 Fu = Uf / Uo。先用万用表分别测量输出电压 Uo 与反馈电压 Uf（正弦信号优先使用交流电压挡），本课程理论值为 Uo = 2.10 V、Uf = 0.70 V，因此 Fu ≈ 0.3333。请按当前步骤的测量表单记录并提交，系统会按课程固定标准自动计算偏差。"
+      },
+      {
+        "keywords": [
+          "方波",
+          "三角波",
+          "运放",
+          "tl084"
+        ],
+        "answer": "方波、三角波发生器由滞回比较器与积分器组成。默认电路在 R = 10K 时理论频率为 1000 Hz，方波峰峰值 12 V，三角波峰峰值 6 V，上升 / 下降时间约 1.0 µs。减小定时电阻或更换为 TL084 会改变频率与边沿时间；更换器件前必须先关闭 ±12V 电源，并在步骤中勾选确认。"
+      },
+      {
+        "keywords": [
+          "示波器",
+          "探头",
+          "接线",
+          "接地"
+        ],
+        "answer": "示波器探头的地线夹必须接被测电路的公共地；两通道电压挡按实验要求设置（本课程早期步骤为 5V 挡），时基挡位按信号频率选择合适值。测量前先检查接线、探头衰减比与接地，避免短路或读数异常。"
+      },
+      {
+        "keywords": [
+          "电源",
+          "12v",
+          "起振",
+          "电位器",
+          "rw"
+        ],
+        "answer": "本课程使用 ±12V 直流稳压电源为集成运放供电。接通电源前先检查接线、极性与无短路；接通后若输出端 Uo 无振荡，可缓慢调节电位器 RW 使电路起振，得到基本不失真的正弦波后再测量。改线或更换器件前必须先断电。"
+      },
+      {
+        "keywords": [
+          "报告",
+          "批改",
+          "退回"
+        ],
+        "answer": "实验报告需要覆盖课程要求的公式（RC 振荡频率公式、正反馈系数公式）、不少于 4 个带单位的数据，并给出明确结论。提交后由系统按课程固定标准与 AI 助教批改；若退回，请根据批注补充后重新提交。"
+      }
+    ],
+    "default_answer": "建议按照左侧步骤依次完成当前课程；当前进度：{state_brief}"
+  },
+  "instruments": {
+    "scope": {
+      "label": "双通道示波器",
+      "instrument_type": "OSCILLOSCOPE",
+      "index": 0,
+      "required": true,
+      "session": true
+    },
+    "dmm_main": {
+      "label": "万用表",
+      "instrument_type": "DIGITAL_MULTIMETER",
+      "index": 0,
+      "required": true,
+      "session": true
+    },
+    "dmm_aux": {
+      "label": "第二台万用表",
+      "instrument_type": "DIGITAL_MULTIMETER",
+      "index": 1,
+      "required": false,
+      "session": true
+    },
+    "psu": {
+      "label": "直流稳压电源",
+      "instrument_type": "DC_POWER_SUPPLY",
+      "index": 0,
+      "required": true,
+      "session": true
+    }
+  },
+  "actions": {
+    "power_on": {
+      "label": "接通电源",
+      "description": "将直流稳压电源两路输出设置为课程规定电压并开启输出。",
+      "operations": [
+        {
+          "op": "transform",
+          "expression": "-voltage",
+          "save": "neg_voltage"
+        },
+        {
+          "op": "scpi.write",
+          "target": "psu",
+          "commands": [
+            ":SOURce1:VOLTage:LEVel {power.voltage:.3f}",
+            ":SOURce2:VOLTage:LEVel {neg_voltage:.3f}",
+            ":OUTPut:STATe ON"
+          ],
+          "required": true,
+          "timeout_ms": 5000
+        }
+      ]
+    },
+    "power_off": {
+      "label": "关闭电源",
+      "description": "关闭直流稳压电源输出。",
+      "operations": [
+        {
+          "op": "scpi.write",
+          "target": "psu",
+          "commands": [
+            ":OUTPut:STATe OFF"
+          ],
+          "required": true,
+          "timeout_ms": 5000
+        }
+      ]
+    }
+  }
+}

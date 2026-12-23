@@ -1,0 +1,115 @@
+[project]
+name = "waveform-lab"
+version = "0.1.0"
+description = "波形发生电路设计实验"
+readme = "README.md"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "pydantic>=2.11.7",
+    "sqlmodel>=0.0.24",
+    "uvapi>=0.12.12",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.4.2",
+    "pytest-cov>=6.3.0",
+    "ruff>=0.12.12",
+    "viztracer>=1.0.4",
+]
+
+
+[tool.ruff]
+line-length = 108 # 允许更长的代码行
+exclude = [
+    "tests",
+    "tests/**",
+    ".venv",
+    ".sonar",
+    "frontend",
+    "frontend/**",
+    "docs",
+    "node_modules",
+    "**/node_modules/**",
+    "build",
+    "dist",
+    "backend/stub",
+    "backend/stub/**",
+]
+lint.select = ["C", "E", "F", "W", "D", "ANN"]
+lint.pydocstyle.convention = "pep257"
+lint.ignore = [
+    "F401",   # 未使用的导入
+    "F811",   # 重新定义
+    "E203",   # 空格前的冒号
+    "E501",   # 行过长
+    "D400",   # 文档字符串结尾
+    "D413",
+    "D415",   # First line should end with a period, question mark, or exclamation point
+    "D401",   # 文档字符串应以动词开头
+    "D403",   # 首行应为简短描述
+    "ANN002",
+    "ANN003",
+    "ANN401",
+]
+# Use `\n` line endings for all files
+format.line-ending = "lf"
+# Prefer single quotes over double quotes.
+format.quote-style = "single"
+
+[tool.ruff.lint.per-file-ignores]
+"*/__init__.py" = ["F403", "F405", "D104"]
+"main.py" = ["D100"]
+"backend/apis/waveform/experiment_service.py" = ["C901"]
+"backend/apis/waveform/ai_service.py" = ["C901"]
+"backend/apis/waveform/course_loader.py" = ["C901"]
+"backend/apis/waveform/operation_engine.py" = ["C901"]
+
+
+[[tool.uv.index]]
+name = "szrdrepo010"
+url = "http://szrdrepo010.rigoltech.com/repository/pypi-group/simple"
+publish-url = "http://szrdrepo010.rigoltech.com/repository/pypi-hosted/"
+default = true
+
+
+[tool.pytest.ini_options]
+addopts = "--strict-markers --cov=backend --junitxml=pytest_report.xml"
+testpaths = ["tests"]
+norecursedirs = [
+    ".git",
+    ".venv",
+    "env",
+    "frontend",
+    "node_modules",
+    "docs",
+    "tests",
+]
+asyncio_mode = "auto"
+
+
+[tool.coverage.run]
+omit = []
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "raise AssertionError",
+    "raise NotImplementedError",
+    "if __name__ == .__main__.:",
+    "if TYPE_CHECKING:",
+    "@abstractmethod",
+]
+
+
+[tool.sonar]
+projectKey = ""
+host.url = "http://bjrdsonar.rigoltech.com"
+sources = "./backend,./frontend"
+tests = "tests"
+qualitygate.wait = true
+python.coverage.reportPaths = "coverage_report.xml"
+python.ruff.reportPaths = "ruff_report.json"
+python.xunit.reportPath = "pytest_report.xml"
+issue.ignore.multicriteria.e1.ruleKey = "python:S107,python:S125"

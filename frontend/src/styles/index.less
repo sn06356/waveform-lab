@@ -1,0 +1,28 @@
+@import './reset.less';
+/* 主题系统入口文件 */
+@import './theme-light.less';
+@import './theme-dark.less';
+
+/* 全局滚动条样式 */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(167, 167, 167, 0.2);
+  border: 1px solid #676767;
+  border-radius: 3px;
+
+  &:hover {
+    background: rgba(167, 167, 167, 0.8);
+  }
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
+}

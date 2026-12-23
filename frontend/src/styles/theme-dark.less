@@ -1,0 +1,59 @@
+/* 深色主题 CSS 变量 */
+[theme-mode='dark'] {
+  /* 页面背景 */
+  --app-bg-color: #1a1a1a;
+
+  /* 文字颜色 */
+  --text-primary: #ffffff;
+  --text-secondary: #999999;
+  --text-info-value: #e0e0e0;
+  --text-accent: #66b3ff;
+
+  /* 卡片背景 */
+  --card-bg-start: #2a2a2a;
+  --card-bg-end: #252525;
+  --chart-panel-bg: #3c3c3c;
+
+  /* 边框颜色 */
+  --border-primary: #3a3a3a;
+  --border-divider: #4a4a4a;
+
+  /* 表格 */
+  --table-bg: #2a2a2a;
+  --table-header-bg: #3a3a3a;
+  --table-row-hover: #333333;
+  --table-border: #3a3a3a;
+  --table-border-header: #4a4a4a;
+
+  /* 信息项背景 */
+  --info-item-bg: rgba(255, 255, 255, 0.03);
+  --info-item-hover-bg: rgba(255, 255, 255, 0.06);
+  --info-nested-bg: rgba(255, 255, 255, 0.02);
+  --info-nested-hover-bg: rgba(255, 255, 255, 0.05);
+
+  /* 阴影 */
+  --shadow-sm: 0 4px 8px rgba(0, 0, 0, 0.1);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 6px 20px rgba(0, 0, 0, 0.4);
+}
+
+/* 深色主题样式 */
+[theme-mode='dark'] body {
+  background-color: var(--app-bg-color);
+  color: var(--text-primary);
+}
+
+/* 深色主题滚动条样式 */
+[theme-mode='dark'] ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+[theme-mode='dark'] ::-webkit-scrollbar-thumb {
+  background: rgba(167, 167, 167, 0.2);
+  border: 1px solid #676767;
+  border-radius: 3px;
+}
+
+[theme-mode='dark'] ::-webkit-scrollbar-thumb:hover {
+  background: rgba(167, 167, 167, 0.8);
+}
